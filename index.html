@@ -266,9 +266,9 @@
 
     // Hausa attendance label above the event title.
     ctx.strokeStyle=gold; ctx.lineWidth=3;
-    ctx.beginPath(); ctx.moveTo(170,1280); ctx.lineTo(400,1280); ctx.moveTo(680,1280); ctx.lineTo(910,1280); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(170,1280); ctx.lineTo(260,1280); ctx.moveTo(820,1280); ctx.lineTo(910,1280); ctx.stroke();
     ctx.fillStyle=gold; ctx.beginPath(); ctx.moveTo(540,1262); ctx.lineTo(558,1280); ctx.lineTo(540,1298); ctx.lineTo(522,1280); ctx.closePath(); ctx.fill();
-    const attendanceText='In Sha Allah zan Halarci';
+    const attendanceText='In Sha Allah Zan Halarci';
     ctx.fillStyle='#000'; ctx.font='bold 34px Georgia,"Times New Roman",serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
     const attendanceWidth=ctx.measureText(attendanceText).width+40;
     roundedRect(ctx,(W-attendanceWidth)/2,1300,attendanceWidth,62,10,paper,gold,4);
