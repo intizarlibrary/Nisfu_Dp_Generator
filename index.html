@@ -97,7 +97,6 @@
   </section>
 </main>
 
-
 <div class="crop-modal" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
   <div class="crop-card">
     <h3 id="cropTitle">Adjust photograph</h3>
@@ -195,6 +194,7 @@
     }
     ctx.restore();
   }
+
   function drawPoster(){
     const ctx=pctx; ctx.clearRect(0,0,W,H);
     const green='#1b382b', green2='#28523f', gold='#c59b27', paper='#faf9f5';
@@ -264,15 +264,31 @@
     ctx.fillText(fullName,540,1165,800);
     ctx.restore();
 
-    // Hausa attendance label above the event title.
+    /* ------------------------------------------------------------------
+       FIX: "In Sha Allah Zan Halarci"
+       roundedRect() sets ctx.fillStyle to the fill colour it is given
+       (here `paper`). The old code then called fillText() without
+       resetting fillStyle, so the text was painted in paper colour on a
+       paper-coloured plaque -> completely invisible.
+       Now the fillStyle is set explicitly AFTER the plaque is drawn.
+    ------------------------------------------------------------------ */
+    ctx.save();
     ctx.strokeStyle=gold; ctx.lineWidth=3;
     ctx.beginPath(); ctx.moveTo(170,1280); ctx.lineTo(260,1280); ctx.moveTo(820,1280); ctx.lineTo(910,1280); ctx.stroke();
     ctx.fillStyle=gold; ctx.beginPath(); ctx.moveTo(540,1262); ctx.lineTo(558,1280); ctx.lineTo(540,1298); ctx.lineTo(522,1280); ctx.closePath(); ctx.fill();
+
     const attendanceText='In Sha Allah Zan Halarci';
-    ctx.fillStyle='#000'; ctx.font='bold 34px Georgia,"Times New Roman",serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    const attendanceWidth=ctx.measureText(attendanceText).width+40;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font='bold 34px Georgia,"Times New Roman",serif';
+    const attendanceWidth=Math.min(ctx.measureText(attendanceText).width+56, 940);
     roundedRect(ctx,(W-attendanceWidth)/2,1300,attendanceWidth,62,10,paper,gold,4);
+    // >>> the actual fix: restore the text colour after roundedRect() <<<
+    ctx.fillStyle='#000000';
+    ctx.font='bold 34px Georgia,"Times New Roman",serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillText(attendanceText,540,1331);
+    ctx.restore();
+
     roundedRect(ctx,88,1380,904,112,56,green,gold,7);
     const eventText="National Nisfus-Sha'aban 1448/2027";
     const eventSize=fitText(ctx,eventText,840,53,34,'Arial,Helvetica,sans-serif','bold');
