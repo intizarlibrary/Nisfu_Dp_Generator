@@ -269,7 +269,7 @@
     ctx.beginPath(); ctx.moveTo(170,1280); ctx.lineTo(400,1280); ctx.moveTo(680,1280); ctx.lineTo(910,1280); ctx.stroke();
     ctx.fillStyle=gold; ctx.beginPath(); ctx.moveTo(540,1262); ctx.lineTo(558,1280); ctx.lineTo(540,1298); ctx.lineTo(522,1280); ctx.closePath(); ctx.fill();
     const attendanceText='In Sha Allah zan Halarci';
-    ctx.fillStyle=green; ctx.font='bold 34px Georgia,"Times New Roman",serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle='#000'; ctx.font='bold 34px Georgia,"Times New Roman",serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
     const attendanceWidth=ctx.measureText(attendanceText).width+40;
     roundedRect(ctx,(W-attendanceWidth)/2,1300,attendanceWidth,62,10,paper,gold,4);
     ctx.fillText(attendanceText,540,1331);
