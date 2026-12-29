@@ -27,7 +27,6 @@
   main{max-width:1240px;margin:26px auto;padding:0 18px 36px;display:grid;grid-template-columns:minmax(280px,390px) minmax(320px,1fr);gap:24px;align-items:start}
   .panel{background:#fff;border:1px solid #e1e7e1;border-radius:16px;padding:22px;box-shadow:0 8px 28px rgba(27,56,43,.07)}
   .panel h2{margin:0 0 7px;color:var(--green);font-size:20px}
-  .intro{margin:0 0 22px;color:var(--muted);font-size:13px;line-height:1.6}
   label.field-label{display:block;font-size:13px;font-weight:700;color:#33483b;margin:16px 0 7px}
   input[type=text]{width:100%;padding:13px 14px;border:1px solid #cfd9d0;border-radius:9px;font-size:16px;outline:none;color:var(--ink)}
   input[type=text]:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(197,155,39,.15)}
@@ -45,13 +44,11 @@
   .btn-gold:hover:not(:disabled){background:#a98016}
   .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
   .actions .btn{flex:1}
-  .hint{color:#6b7a70;font-size:11px;line-height:1.55;margin:14px 0 0}
   .preview-panel{display:flex;flex-direction:column;align-items:center;min-width:0}
   .preview-heading{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
   .preview-heading h2{font-size:18px;color:var(--green);margin:0}
   .preview-heading span{font-size:11px;color:#718077}
   #posterCanvas{display:block;width:min(100%,480px);height:auto;background:var(--paper);border-radius:5px;box-shadow:0 12px 35px rgba(21,50,31,.15)}
-  .preview-note{max-width:480px;width:100%;font-size:12px;color:#738077;line-height:1.5;margin:13px 0 0;text-align:center}
   .crop-modal{position:fixed;inset:0;background:rgba(9,25,15,.78);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
   .crop-modal.show{display:flex}
   .crop-card{width:min(100%,440px);background:#fff;border-radius:16px;padding:20px;box-shadow:0 15px 50px rgba(0,0,0,.3)}
@@ -80,37 +77,31 @@
   </div>
 </header>
 <main>
-  <section class="panel" aria-label="Personalise your display picture">
-    <h2>Create a display picture</h2>
-    <p class="intro">Enter the participant's name, upload a photograph, adjust the crop, and download the finished design.</p>
-    <label class="field-label" for="personName">Participant's full name</label>
-    <input id="personName" type="text" maxlength="70" placeholder="e.g. ZAKIYYA BASHIR" autocomplete="name">
-    <label class="field-label">Participant's photograph</label>
+  <section class="panel" aria-label="Participant details">
+    <label class="field-label" for="personName">Enter Participant Name</label>
+    <input id="personName" type="text" maxlength="70" placeholder="Participant name" autocomplete="name">
+    <label class="field-label" for="photoInput">Upload Participant Image</label>
     <div class="upload-box">
       <div class="upload-icon" aria-hidden="true">◎</div>
-      <strong style="font-size:14px;color:#1b382b">Upload a clear portrait</strong>
-      <p>JPG, JPEG, PNG or WebP. A front-facing photograph works best.</p>
-      <label class="btn btn-secondary" for="photoInput">Choose photograph</label>
+      <label class="btn btn-secondary" for="photoInput">Choose Image</label>
       <input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp">
     </div>
     <div class="actions">
-      <button class="btn btn-secondary" id="cropAgain" disabled>Adjust photo crop</button>
+      <button class="btn btn-secondary" id="cropAgain" disabled>Crop Image</button>
       <button class="btn btn-gold" id="downloadBtn" disabled>↓ Download PNG</button>
     </div>
-    <p class="hint">The two official logos are loaded from <strong>logo.png</strong> and <strong>abbas.png</strong> in this folder. Your participant photograph is processed on this device and is not uploaded to a server.</p>
   </section>
   <section class="preview-panel" aria-label="Design preview">
-    <div class="preview-heading"><h2>Live design preview</h2><span>Portrait · 1080 × 1620 px</span></div>
+    <div class="preview-heading"><h2>Preview</h2></div>
     <canvas id="posterCanvas" width="1080" height="1620" aria-label="Generated National Nisfus-Sha'aban display picture"></canvas>
-    <p class="preview-note">The downloaded PNG is generated at full resolution. Change the name or photograph to create another participant's design.</p>
   </section>
 </main>
-<div class="footer">Intizarul Imamul Muntazar · Mu'assatu Abulfadlil Abbas</div>
+
 
 <div class="crop-modal" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
   <div class="crop-card">
     <h3 id="cropTitle">Adjust photograph</h3>
-    <p class="sub">Drag the image to reposition it. Use the slider to zoom in or out. The circular area is what will appear in the design.</p>
+    <p class="sub">Move and zoom the image to adjust it.</p>
     <div class="crop-stage-wrap"><canvas id="cropCanvas" width="640" height="640"></canvas></div>
     <div class="zoom-row"><span>Zoom</span><input id="zoomSlider" type="range" min="1" max="3.2" step="0.01" value="1"><span id="zoomValue">1.0×</span></div>
     <div class="crop-actions"><button class="btn btn-secondary" id="cancelCrop">Cancel</button><button class="btn btn-primary" id="confirmCrop">Use this photo</button></div>
@@ -240,7 +231,7 @@
     ctx.fillStyle=gold; ctx.beginPath(); ctx.arc(540,292,6,0,Math.PI*2); ctx.fill();
 
     // Portrait medallion with the reference's green and gold rings.
-    const cx=540, cy=735, r=302;
+    const cx=540, cy=735, r=245;
     ctx.beginPath(); ctx.arc(cx,cy,r+28,0,Math.PI*2); ctx.fillStyle=gold; ctx.fill();
     ctx.beginPath(); ctx.arc(cx,cy,r+15,0,Math.PI*2); ctx.fillStyle=green; ctx.fill();
     ctx.beginPath(); ctx.arc(cx,cy,r+5,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
