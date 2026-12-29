@@ -10,8 +10,8 @@ HOW TO USE
 2. Open index.html in a modern browser.
 3. Enter the participant's name.
 4. Choose the person's photograph.
-5. Drag and zoom the photograph in the crop window.
+5. Drag and zoom the photograph in the tall rectangular crop window.
 6. Select "Use this photo".
 7. Select "Download PNG".
 
-The generated design is 1080 x 1620 pixels. The photo is processed in the browser and is not uploaded to a server. Internet access is not required for normal use.
+The generated design is 1080 x 1620 pixels, with a rounded rectangular portrait frame set just below the gold header line and spaced above the name plaque. The photo is processed in the browser and is not uploaded to a server. Internet access is not required for normal use.

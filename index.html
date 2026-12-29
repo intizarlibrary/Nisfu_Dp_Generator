@@ -55,7 +55,7 @@
   .crop-card h3{margin:0;color:var(--green);font-size:19px}
   .crop-card .sub{font-size:12px;color:#6a786f;margin:6px 0 15px;line-height:1.5}
   .crop-stage-wrap{display:flex;justify-content:center}
-  #cropCanvas{display:block;width:min(100%,320px);height:auto;aspect-ratio:1/1;background:#e7ece7;border-radius:50%;touch-action:none;cursor:grab}
+  #cropCanvas{display:block;width:min(100%,320px);height:auto;aspect-ratio:76/85;background:#e7ece7;border-radius:16px;touch-action:none;cursor:grab}
   #cropCanvas:active{cursor:grabbing}
   .zoom-row{display:flex;align-items:center;gap:10px;margin:15px 0 3px;color:#526257;font-size:12px}
   .zoom-row input{flex:1;accent-color:var(--green)}
@@ -101,8 +101,8 @@
 <div class="crop-modal" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
   <div class="crop-card">
     <h3 id="cropTitle">Adjust photograph</h3>
-    <p class="sub">Move and zoom the image to adjust it.</p>
-    <div class="crop-stage-wrap"><canvas id="cropCanvas" width="640" height="640"></canvas></div>
+    <p class="sub">Move and zoom the image inside the tall rectangular frame.</p>
+    <div class="crop-stage-wrap"><canvas id="cropCanvas" width="608" height="680"></canvas></div>
     <div class="zoom-row"><span>Zoom</span><input id="zoomSlider" type="range" min="1" max="3.2" step="0.01" value="1"><span id="zoomValue">1.0×</span></div>
     <div class="crop-actions"><button class="btn btn-secondary" id="cancelCrop">Cancel</button><button class="btn btn-primary" id="confirmCrop">Use this photo</button></div>
   </div>
@@ -227,26 +227,31 @@
     ctx.fillText("Mu'assatu Abulfadlil Abbas",540,193);
     ctx.fillStyle='#a47b16'; ctx.font='italic 24px Georgia,"Times New Roman",serif';
     ctx.fillText('Tarbiyyar Ruhi da Gangar Jiki',540,232);
+    ctx.fillStyle=green; ctx.font='900 36px Georgia,"Times New Roman",serif';
+    ctx.fillText("National Nisfus-Sha'aban 1448/2027",540,264);
     ctx.strokeStyle=gold; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(94,292); ctx.lineTo(986,292); ctx.stroke();
     ctx.fillStyle=gold; ctx.beginPath(); ctx.arc(540,292,6,0,Math.PI*2); ctx.fill();
 
-    // Portrait medallion with the reference's green and gold rings.
-    const cx=540, cy=735, r=245;
-    ctx.beginPath(); ctx.arc(cx,cy,r+28,0,Math.PI*2); ctx.fillStyle=gold; ctx.fill();
-    ctx.beginPath(); ctx.arc(cx,cy,r+15,0,Math.PI*2); ctx.fillStyle=green; ctx.fill();
-    ctx.beginPath(); ctx.arc(cx,cy,r+5,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
-    ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.clip();
+    // Tall portrait frame sits just below the gold header rule.
+    const photoX=236, photoY=342, photoW=608, photoH=680;
+    ctx.save();
+    ctx.shadowColor='rgba(27,56,43,.2)'; ctx.shadowBlur=18; ctx.shadowOffsetY=8;
+    roundedRect(ctx,226,332,628,700,36,gold,null);
+    ctx.restore();
+    roundedRect(ctx,232,338,616,688,32,green,null);
+    ctx.save(); ctx.beginPath(); ctx.roundRect(photoX,photoY,photoW,photoH,28); ctx.clip();
     if(avatarImage && avatarImage.complete && avatarImage.naturalWidth){
-      ctx.drawImage(avatarImage,cx-r,cy-r,r*2,r*2);
+      ctx.drawImage(avatarImage,photoX,photoY,photoW,photoH);
     } else {
-      const grd=ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r); grd.addColorStop(0,'#edf1ec'); grd.addColorStop(1,'#c6d3c9');
-      ctx.fillStyle=grd; ctx.fillRect(cx-r,cy-r,r*2,r*2);
-      ctx.fillStyle='#6f8978'; ctx.beginPath(); ctx.arc(cx,cy-75,82,0,Math.PI*2); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(cx-185,cy+220); ctx.quadraticCurveTo(cx-160,cy+5,cx,cy+20); ctx.quadraticCurveTo(cx+160,cy+5,cx+185,cy+220); ctx.closePath(); ctx.fill();
-      ctx.fillStyle='#fff'; ctx.font='bold 22px Arial'; ctx.textAlign='center'; ctx.fillText('UPLOAD A PHOTO',cx,cy+265);
+      const grd=ctx.createLinearGradient(photoX,photoY,photoX+photoW,photoY+photoH); grd.addColorStop(0,'#edf1ec'); grd.addColorStop(1,'#c6d3c9');
+      ctx.fillStyle=grd; ctx.fillRect(photoX,photoY,photoW,photoH);
+      const cx=540, headY=570;
+      ctx.fillStyle='#6f8978'; ctx.beginPath(); ctx.arc(cx,headY,78,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(300,950); ctx.quadraticCurveTo(320,755,cx,755); ctx.quadraticCurveTo(760,755,780,950); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.font='bold 22px Arial'; ctx.textAlign='center'; ctx.fillText('UPLOAD A PHOTO',cx,990);
     }
     ctx.restore();
-    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.strokeStyle='#fff'; ctx.lineWidth=7; ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(photoX,photoY,photoW,photoH,28); ctx.strokeStyle='#fff'; ctx.lineWidth=5; ctx.stroke();
 
     // Name plaque: dark forest green with gold trim, styled to match the official slip.
     ctx.save(); ctx.strokeStyle=gold; ctx.lineWidth=7;
@@ -280,29 +285,30 @@
     ctx.strokeStyle='rgba(197,155,39,.48)'; ctx.lineWidth=2; ctx.strokeRect(35,35,W-70,H-70);
   }
 
-  function cropMetrics(size){
-    const base=Math.max(size/sourceImage.naturalWidth,size/sourceImage.naturalHeight);
+  function cropMetrics(){
+    const width=cropCanvas.width, height=cropCanvas.height;
+    const base=Math.max(width/sourceImage.naturalWidth,height/sourceImage.naturalHeight);
     const scale=base*Number(zoomSlider.value);
     const w=sourceImage.naturalWidth*scale, h=sourceImage.naturalHeight*scale;
-    const rect=cropCanvas.getBoundingClientRect(), ratio=size/(rect.width||320);
-    const maxPanX=Math.max(0,(w-size)/2)/ratio, maxPanY=Math.max(0,(h-size)/2)/ratio;
+    const rect=cropCanvas.getBoundingClientRect(), ratio=width/(rect.width||320);
+    const maxPanX=Math.max(0,(w-width)/2)/ratio, maxPanY=Math.max(0,(h-height)/2)/ratio;
     panX=Math.max(-maxPanX,Math.min(maxPanX,panX)); panY=Math.max(-maxPanY,Math.min(maxPanY,panY));
-    return {w,h,x:(size-w)/2+panX*ratio,y:(size-h)/2+panY*ratio};
+    return {w,h,x:(width-w)/2+panX*ratio,y:(height-h)/2+panY*ratio};
   }
   function renderCrop(){
     if(!sourceImage)return;
-    const s=cropCanvas.width, m=cropMetrics(s);
-    cctx.clearRect(0,0,s,s); cctx.save(); cctx.beginPath(); cctx.arc(s/2,s/2,s/2-3,0,Math.PI*2); cctx.clip();
+    const width=cropCanvas.width, height=cropCanvas.height, m=cropMetrics();
+    cctx.clearRect(0,0,width,height); cctx.save(); cctx.beginPath(); cctx.roundRect(3,3,width-6,height-6,32); cctx.clip();
     cctx.drawImage(sourceImage,m.x,m.y,m.w,m.h); cctx.restore();
-    cctx.beginPath(); cctx.arc(s/2,s/2,s/2-5,0,Math.PI*2); cctx.strokeStyle='#c59b27'; cctx.lineWidth=9; cctx.stroke();
-    cctx.beginPath(); cctx.arc(s/2,s/2,s/2-17,0,Math.PI*2); cctx.strokeStyle='rgba(255,255,255,.95)'; cctx.lineWidth=5; cctx.stroke();
+    cctx.beginPath(); cctx.roundRect(4,4,width-8,height-8,30); cctx.strokeStyle='#c59b27'; cctx.lineWidth=8; cctx.stroke();
+    cctx.beginPath(); cctx.roundRect(14,14,width-28,height-28,22); cctx.strokeStyle='rgba(255,255,255,.95)'; cctx.lineWidth=4; cctx.stroke();
     $('zoomValue').textContent=Number(zoomSlider.value).toFixed(1)+'×';
   }
   function openCrop(){ if(!sourceImage)return; cropModal.classList.add('show'); renderCrop(); }
   function makeCroppedAvatar(){
-    const out=document.createElement('canvas'); out.width=640; out.height=640;
-    const ctx=out.getContext('2d'), m=cropMetrics(out.width);
-    ctx.clearRect(0,0,640,640); ctx.save(); ctx.beginPath(); ctx.arc(320,320,318,0,Math.PI*2); ctx.clip();
+    const out=document.createElement('canvas'); out.width=608; out.height=680;
+    const ctx=out.getContext('2d'), m=cropMetrics();
+    ctx.clearRect(0,0,out.width,out.height); ctx.save(); ctx.beginPath(); ctx.roundRect(0,0,out.width,out.height,28); ctx.clip();
     ctx.drawImage(sourceImage,m.x,m.y,m.w,m.h); ctx.restore();
     const img=new Image(); img.onload=()=>{avatarImage=img;drawPoster();$('downloadBtn').disabled=false;$('cropAgain').disabled=false;};
     img.src=out.toDataURL('image/png');
