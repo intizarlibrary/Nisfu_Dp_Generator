@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1b382b">
+<title>National Nisfus-Sha'aban DP Generator</title>
+<style>
+  :root{
+    --green:#1b382b;
+    --green-2:#28523f;
+    --gold:#c59b27;
+    --gold-light:#e5d29a;
+    --paper:#faf9f5;
+    --ink:#203329;
+    --muted:#64756c;
+    --line:#e8e2d5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef1ed;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+  .topbar{background:var(--green);color:#fff;padding:18px 22px;border-bottom:5px solid var(--gold)}
+  .topbar-inner{max-width:1240px;margin:auto;display:flex;align-items:center;gap:14px}
+  .top-mark{width:42px;height:42px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-size:22px;color:#f0d47c;flex:none}
+  .topbar h1{font-size:clamp(17px,2.4vw,23px);margin:0 0 4px;font-family:Georgia,"Times New Roman",serif}
+  .topbar p{margin:0;color:#e6eee8;font-size:13px}
+  main{max-width:1240px;margin:26px auto;padding:0 18px 36px;display:grid;grid-template-columns:minmax(280px,390px) minmax(320px,1fr);gap:24px;align-items:start}
+  .panel{background:#fff;border:1px solid #e1e7e1;border-radius:16px;padding:22px;box-shadow:0 8px 28px rgba(27,56,43,.07)}
+  .panel h2{margin:0 0 7px;color:var(--green);font-size:20px}
+  .intro{margin:0 0 22px;color:var(--muted);font-size:13px;line-height:1.6}
+  label.field-label{display:block;font-size:13px;font-weight:700;color:#33483b;margin:16px 0 7px}
+  input[type=text]{width:100%;padding:13px 14px;border:1px solid #cfd9d0;border-radius:9px;font-size:16px;outline:none;color:var(--ink)}
+  input[type=text]:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(197,155,39,.15)}
+  .upload-box{border:1.5px dashed #b7c8bd;background:#f8faf7;border-radius:12px;padding:17px;text-align:center}
+  .upload-icon{font-size:27px;color:var(--green);margin-bottom:5px}
+  .upload-box p{font-size:12px;color:var(--muted);margin:5px 0 12px;line-height:1.5}
+  input[type=file]{display:none}
+  .btn{border:0;border-radius:9px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s ease;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-primary{background:var(--green);color:#fff}
+  .btn-primary:hover:not(:disabled){background:#10271d}
+  .btn-secondary{background:#f2f5f1;color:var(--green);border:1px solid #cbd8ce}
+  .btn-secondary:hover:not(:disabled){background:#e8eee8}
+  .btn-gold{background:var(--gold);color:#fff}
+  .btn-gold:hover:not(:disabled){background:#a98016}
+  .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+  .actions .btn{flex:1}
+  .hint{color:#6b7a70;font-size:11px;line-height:1.55;margin:14px 0 0}
+  .preview-panel{display:flex;flex-direction:column;align-items:center;min-width:0}
+  .preview-heading{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+  .preview-heading h2{font-size:18px;color:var(--green);margin:0}
+  .preview-heading span{font-size:11px;color:#718077}
+  #posterCanvas{display:block;width:min(100%,480px);height:auto;background:var(--paper);border-radius:5px;box-shadow:0 12px 35px rgba(21,50,31,.15)}
+  .preview-note{max-width:480px;width:100%;font-size:12px;color:#738077;line-height:1.5;margin:13px 0 0;text-align:center}
+  .crop-modal{position:fixed;inset:0;background:rgba(9,25,15,.78);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .crop-modal.show{display:flex}
+  .crop-card{width:min(100%,440px);background:#fff;border-radius:16px;padding:20px;box-shadow:0 15px 50px rgba(0,0,0,.3)}
+  .crop-card h3{margin:0;color:var(--green);font-size:19px}
+  .crop-card .sub{font-size:12px;color:#6a786f;margin:6px 0 15px;line-height:1.5}
+  .crop-stage-wrap{display:flex;justify-content:center}
+  #cropCanvas{display:block;width:min(100%,320px);height:auto;aspect-ratio:1/1;background:#e7ece7;border-radius:50%;touch-action:none;cursor:grab}
+  #cropCanvas:active{cursor:grabbing}
+  .zoom-row{display:flex;align-items:center;gap:10px;margin:15px 0 3px;color:#526257;font-size:12px}
+  .zoom-row input{flex:1;accent-color:var(--green)}
+  .crop-actions{display:flex;gap:9px;margin-top:17px}
+  .crop-actions .btn{flex:1}
+  .footer{text-align:center;padding:0 15px 25px;color:#758178;font-size:11px}
+  @media(max-width:820px){main{grid-template-columns:1fr;max-width:620px;margin-top:18px}.preview-panel{grid-row:1}.panel{padding:18px}.preview-heading{margin-top:2px}}
+  @media(max-width:420px){.topbar{padding:15px}.top-mark{width:36px;height:36px}main{padding:0 12px 28px}.panel{padding:16px}.crop-card{padding:16px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-mark" aria-hidden="true">✦</div>
+    <div>
+      <h1>National Nisfus-Sha'aban DP Generator</h1>
+      <p>Intizarul Imamul Muntazar · 1448 AH / 2027 CE</p>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="panel" aria-label="Personalise your display picture">
+    <h2>Create a display picture</h2>
+    <p class="intro">Enter the participant's name, upload a photograph, adjust the crop, and download the finished design.</p>
+    <label class="field-label" for="personName">Participant's full name</label>
+    <input id="personName" type="text" maxlength="70" placeholder="e.g. ZAKIYYA BASHIR" autocomplete="name">
+    <label class="field-label">Participant's photograph</label>
+    <div class="upload-box">
+      <div class="upload-icon" aria-hidden="true">◎</div>
+      <strong style="font-size:14px;color:#1b382b">Upload a clear portrait</strong>
+      <p>JPG, JPEG, PNG or WebP. A front-facing photograph works best.</p>
+      <label class="btn btn-secondary" for="photoInput">Choose photograph</label>
+      <input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp">
+    </div>
+    <div class="actions">
+      <button class="btn btn-secondary" id="cropAgain" disabled>Adjust photo crop</button>
+      <button class="btn btn-gold" id="downloadBtn" disabled>↓ Download PNG</button>
+    </div>
+    <p class="hint">The two official logos are loaded from <strong>logo.png</strong> and <strong>abbas.png</strong> in this folder. Your participant photograph is processed on this device and is not uploaded to a server.</p>
+  </section>
+  <section class="preview-panel" aria-label="Design preview">
+    <div class="preview-heading"><h2>Live design preview</h2><span>Portrait · 1080 × 1620 px</span></div>
+    <canvas id="posterCanvas" width="1080" height="1620" aria-label="Generated National Nisfus-Sha'aban display picture"></canvas>
+    <p class="preview-note">The downloaded PNG is generated at full resolution. Change the name or photograph to create another participant's design.</p>
+  </section>
+</main>
+<div class="footer">Intizarul Imamul Muntazar · Mu'assatu Abulfadlil Abbas</div>
+
+<div class="crop-modal" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+  <div class="crop-card">
+    <h3 id="cropTitle">Adjust photograph</h3>
+    <p class="sub">Drag the image to reposition it. Use the slider to zoom in or out. The circular area is what will appear in the design.</p>
+    <div class="crop-stage-wrap"><canvas id="cropCanvas" width="640" height="640"></canvas></div>
+    <div class="zoom-row"><span>Zoom</span><input id="zoomSlider" type="range" min="1" max="3.2" step="0.01" value="1"><span id="zoomValue">1.0×</span></div>
+    <div class="crop-actions"><button class="btn btn-secondary" id="cancelCrop">Cancel</button><button class="btn btn-primary" id="confirmCrop">Use this photo</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const W = 1080, H = 1620;
+  const $ = (id) => document.getElementById(id);
+  const poster = $('posterCanvas'), pctx = poster.getContext('2d');
+  const cropCanvas = $('cropCanvas'), cctx = cropCanvas.getContext('2d');
+  const nameInput = $('personName'), photoInput = $('photoInput');
+  const cropModal = $('cropModal'), zoomSlider = $('zoomSlider');
+  let sourceImage = null, avatarImage = null, panX = 0, panY = 0, dragging = false, lastX = 0, lastY = 0;
+  const logoIntizar = new Image(), logoAbbas = new Image();
+  let logoFilesLoaded = 0;
+  [logoIntizar, logoAbbas].forEach(img => {
+    img.onload = () => { logoFilesLoaded++; drawPoster(); };
+    img.onerror = () => { logoFilesLoaded++; drawPoster(); };
+  });
+  // Keep these filenames beside index.html: logo.png = Intizar, abbas.png = Mu'assatu Abulfadlil Abbas.
+  logoIntizar.src = 'logo.png';
+  logoAbbas.src = 'abbas.png';
+
+  function roundedRect(ctx,x,y,w,h,r,fill,stroke,lineWidth=1){
+    ctx.beginPath(); ctx.roundRect(x,y,w,h,r);
+    if(fill){ctx.fillStyle=fill;ctx.fill();}
+    if(stroke){ctx.lineWidth=lineWidth;ctx.strokeStyle=stroke;ctx.stroke();}
+  }
+  function fitText(ctx,text,maxWidth,startSize,minSize,fontFamily,weight='bold'){
+    let size=startSize;
+    do { ctx.font=`${weight} ${size}px ${fontFamily}`; if(ctx.measureText(text).width<=maxWidth) break; size-=2; } while(size>minSize);
+    return Math.max(size,minSize);
+  }
+  function drawLogoMedallion(ctx,img,x,y){
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x,y,78,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+    ctx.lineWidth=6; ctx.strokeStyle='#c59b27'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x,y,69,0,Math.PI*2); ctx.lineWidth=1.5; ctx.strokeStyle='#e5d29a'; ctx.stroke();
+    if(img.complete && img.naturalWidth){
+      const max=112, ratio=Math.min(max/img.naturalWidth,max/img.naturalHeight);
+      const w=img.naturalWidth*ratio, h=img.naturalHeight*ratio;
+      ctx.drawImage(img,x-w/2,y-h/2,w,h);
+    } else {
+      ctx.fillStyle='#1b382b'; ctx.font='bold 18px Georgia,serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('LOGO',x,y);
+    }
+    ctx.restore();
+  }
+  function drawPoster(){
+    const ctx=pctx; ctx.clearRect(0,0,W,H);
+    const green='#1b382b', green2='#28523f', gold='#c59b27', paper='#faf9f5';
+    // Official slip-inspired paper, double border and generous white space.
+    ctx.fillStyle=paper; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle=gold; ctx.lineWidth=12; ctx.strokeRect(18,18,W-36,H-36);
+    ctx.strokeStyle='#e7d6a7'; ctx.lineWidth=2; ctx.strokeRect(34,34,W-68,H-68);
+    // Quiet decorative side ribbons, kept behind the portrait.
+    ctx.save(); ctx.globalAlpha=.98;
+    ctx.fillStyle=green;
+    ctx.beginPath(); ctx.moveTo(0,440); ctx.lineTo(185,440); ctx.lineTo(255,474); ctx.lineTo(175,506); ctx.lineTo(0,506); ctx.closePath(); ctx.fill();
+    ctx.fillRect(0,530,135,58);
+    ctx.beginPath(); ctx.moveTo(0,610); ctx.lineTo(145,610); ctx.lineTo(118,668); ctx.lineTo(0,668); ctx.closePath(); ctx.fill();
+    ctx.fillStyle=gold;
+    ctx.fillRect(960,700,120,44);
+    ctx.beginPath(); ctx.moveTo(1080,765); ctx.lineTo(1080,990); ctx.lineTo(930,990); ctx.closePath(); ctx.fill();
+    ctx.fillStyle=paper;
+    ctx.beginPath(); ctx.moveTo(1080,830); ctx.lineTo(1080,900); ctx.lineTo(1000,980); ctx.lineTo(1000,910); ctx.closePath(); ctx.fill();
+    ctx.restore();
+
+    // Header mirrors the official registration slip: two circular logos and centred headings.
+    drawLogoMedallion(ctx,logoIntizar,145,174);
+    drawLogoMedallion(ctx,logoAbbas,935,174);
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle=green; ctx.font='bold 43px Georgia,"Times New Roman",serif';
+    ctx.fillText('انتظار الإمام المنتظر',540,95);
+    ctx.fillStyle=green; ctx.font='bold 42px Georgia,"Times New Roman",serif';
+    ctx.fillText('Intizarul Imamul Muntazar',540,145);
+    ctx.fillStyle=green2; ctx.font='bold 27px Georgia,"Times New Roman",serif';
+    ctx.fillText("Mu'assatu Abulfadlil Abbas",540,193);
+    ctx.fillStyle='#a47b16'; ctx.font='italic 24px Georgia,"Times New Roman",serif';
+    ctx.fillText('Tarbiyyar Ruhi da Gangar Jiki',540,232);
+    ctx.strokeStyle=gold; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(94,292); ctx.lineTo(986,292); ctx.stroke();
+    ctx.fillStyle=gold; ctx.beginPath(); ctx.arc(540,292,6,0,Math.PI*2); ctx.fill();
+
+    // Portrait medallion with the reference's green and gold rings.
+    const cx=540, cy=735, r=302;
+    ctx.beginPath(); ctx.arc(cx,cy,r+28,0,Math.PI*2); ctx.fillStyle=gold; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx,cy,r+15,0,Math.PI*2); ctx.fillStyle=green; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx,cy,r+5,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.clip();
+    if(avatarImage && avatarImage.complete && avatarImage.naturalWidth){
+      ctx.drawImage(avatarImage,cx-r,cy-r,r*2,r*2);
+    } else {
+      const grd=ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r); grd.addColorStop(0,'#edf1ec'); grd.addColorStop(1,'#c6d3c9');
+      ctx.fillStyle=grd; ctx.fillRect(cx-r,cy-r,r*2,r*2);
+      ctx.fillStyle='#6f8978'; ctx.beginPath(); ctx.arc(cx,cy-75,82,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx-185,cy+220); ctx.quadraticCurveTo(cx-160,cy+5,cx,cy+20); ctx.quadraticCurveTo(cx+160,cy+5,cx+185,cy+220); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.font='bold 22px Arial'; ctx.textAlign='center'; ctx.fillText('UPLOAD A PHOTO',cx,cy+265);
+    }
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.strokeStyle='#fff'; ctx.lineWidth=7; ctx.stroke();
+
+    // Name plaque: dark forest green with gold trim, styled to match the official slip.
+    ctx.save(); ctx.strokeStyle=gold; ctx.lineWidth=7;
+    ctx.beginPath(); ctx.moveTo(68,1115); ctx.lineTo(158,1094); ctx.lineTo(922,1094); ctx.lineTo(1012,1115); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(68,1214); ctx.lineTo(158,1235); ctx.lineTo(922,1235); ctx.lineTo(1012,1214); ctx.stroke();
+    roundedRect(ctx,105,1099,870,132,25,green,gold,7);
+    const fullName=(nameInput.value||'YOUR NAME').trim().replace(/\s+/g,' ');
+    const nameSize=fitText(ctx,fullName,800,78,34,'Georgia,"Times New Roman",serif','bold');
+    ctx.font=`bold ${nameSize}px Georgia,"Times New Roman",serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#fff';
+    ctx.fillText(fullName,540,1165,800);
+    ctx.restore();
+
+    // Hausa attendance label above the event title.
+    ctx.strokeStyle=gold; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(170,1280); ctx.lineTo(400,1280); ctx.moveTo(680,1280); ctx.lineTo(910,1280); ctx.stroke();
+    ctx.fillStyle=gold; ctx.beginPath(); ctx.moveTo(540,1262); ctx.lineTo(558,1280); ctx.lineTo(540,1298); ctx.lineTo(522,1280); ctx.closePath(); ctx.fill();
+    roundedRect(ctx,370,1300,340,62,10,paper,gold,4);
+    ctx.fillStyle=green; ctx.font='bold 34px Georgia,"Times New Roman",serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('Zan Halarci',540,1331);
+    roundedRect(ctx,88,1380,904,112,56,green,gold,7);
+    const eventText="National Nisfus-Sha'aban 1448/2027";
+    const eventSize=fitText(ctx,eventText,840,53,34,'Arial,Helvetica,sans-serif','bold');
+    ctx.font=`bold ${eventSize}px Arial,Helvetica,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#fff';
+    ctx.fillText(eventText,540,1436,840);
+
+    // Deep-green base curve and fine gold accents.
+    ctx.fillStyle=green; ctx.beginPath(); ctx.moveTo(20,1540); ctx.quadraticCurveTo(270,1485,505,1535); ctx.quadraticCurveTo(790,1595,1060,1510); ctx.lineTo(1060,1600); ctx.lineTo(20,1600); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle=gold; ctx.lineWidth=11; ctx.beginPath(); ctx.moveTo(20,1530); ctx.quadraticCurveTo(285,1476,515,1527); ctx.quadraticCurveTo(815,1590,1060,1496); ctx.stroke();
+    ctx.strokeStyle='#e5d29a'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(20,1570); ctx.quadraticCurveTo(285,1518,515,1568); ctx.quadraticCurveTo(815,1628,1060,1538); ctx.stroke();
+    // Inner frame stays visible above the bottom sweep.
+    ctx.strokeStyle='rgba(197,155,39,.48)'; ctx.lineWidth=2; ctx.strokeRect(35,35,W-70,H-70);
+  }
+
+  function cropMetrics(size){
+    const base=Math.max(size/sourceImage.naturalWidth,size/sourceImage.naturalHeight);
+    const scale=base*Number(zoomSlider.value);
+    const w=sourceImage.naturalWidth*scale, h=sourceImage.naturalHeight*scale;
+    const rect=cropCanvas.getBoundingClientRect(), ratio=size/(rect.width||320);
+    const maxPanX=Math.max(0,(w-size)/2)/ratio, maxPanY=Math.max(0,(h-size)/2)/ratio;
+    panX=Math.max(-maxPanX,Math.min(maxPanX,panX)); panY=Math.max(-maxPanY,Math.min(maxPanY,panY));
+    return {w,h,x:(size-w)/2+panX*ratio,y:(size-h)/2+panY*ratio};
+  }
+  function renderCrop(){
+    if(!sourceImage)return;
+    const s=cropCanvas.width, m=cropMetrics(s);
+    cctx.clearRect(0,0,s,s); cctx.save(); cctx.beginPath(); cctx.arc(s/2,s/2,s/2-3,0,Math.PI*2); cctx.clip();
+    cctx.drawImage(sourceImage,m.x,m.y,m.w,m.h); cctx.restore();
+    cctx.beginPath(); cctx.arc(s/2,s/2,s/2-5,0,Math.PI*2); cctx.strokeStyle='#c59b27'; cctx.lineWidth=9; cctx.stroke();
+    cctx.beginPath(); cctx.arc(s/2,s/2,s/2-17,0,Math.PI*2); cctx.strokeStyle='rgba(255,255,255,.95)'; cctx.lineWidth=5; cctx.stroke();
+    $('zoomValue').textContent=Number(zoomSlider.value).toFixed(1)+'×';
+  }
+  function openCrop(){ if(!sourceImage)return; cropModal.classList.add('show'); renderCrop(); }
+  function makeCroppedAvatar(){
+    const out=document.createElement('canvas'); out.width=640; out.height=640;
+    const ctx=out.getContext('2d'), m=cropMetrics(out.width);
+    ctx.clearRect(0,0,640,640); ctx.save(); ctx.beginPath(); ctx.arc(320,320,318,0,Math.PI*2); ctx.clip();
+    ctx.drawImage(sourceImage,m.x,m.y,m.w,m.h); ctx.restore();
+    const img=new Image(); img.onload=()=>{avatarImage=img;drawPoster();$('downloadBtn').disabled=false;$('cropAgain').disabled=false;};
+    img.src=out.toDataURL('image/png');
+  }
+  photoInput.addEventListener('change',e=>{
+    const file=e.target.files&&e.target.files[0]; if(!file)return;
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Please choose a JPG, PNG or WebP image.');photoInput.value='';return;}
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{sourceImage=img;panX=0;panY=0;zoomSlider.value='1';URL.revokeObjectURL(url);openCrop();};
+    img.onerror=()=>{alert('This photograph could not be opened. Please try another image.');URL.revokeObjectURL(url);};
+    img.src=url;
+  });
+  nameInput.addEventListener('input',drawPoster);
+  $('cropAgain').addEventListener('click',openCrop);
+  $('cancelCrop').addEventListener('click',()=>cropModal.classList.remove('show'));
+  $('confirmCrop').addEventListener('click',()=>{makeCroppedAvatar();cropModal.classList.remove('show');});
+  zoomSlider.addEventListener('input',renderCrop);
+  cropCanvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;cropCanvas.setPointerCapture(e.pointerId);});
+  cropCanvas.addEventListener('pointermove',e=>{if(!dragging)return;panX+=e.clientX-lastX;panY+=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;renderCrop();});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>cropCanvas.addEventListener(ev,()=>dragging=false));
+  $('downloadBtn').addEventListener('click',()=>{
+    if(!avatarImage){alert('Please upload and confirm a photograph first.');return;}
+    drawPoster();
+    try{
+      const clean=(nameInput.value.trim()||'participant').replace(/[^a-z0-9]+/gi,'_').replace(/^_+|_+$/g,'').slice(0,55);
+      const link=document.createElement('a'); link.download=(clean||'participant')+'_National_Nisfus_Shaaban_1448_2027.png';
+      link.href=poster.toDataURL('image/png'); document.body.appendChild(link); link.click(); link.remove();
+    }catch(err){alert('The PNG could not be created. Please make sure logo.png and abbas.png are in the same folder as index.html, then reopen the app.');console.error(err);}
+  });
+  drawPoster();
+})();
+</script>
+</body>
+</html>
