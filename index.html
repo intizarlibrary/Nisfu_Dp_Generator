@@ -268,9 +268,11 @@
     ctx.strokeStyle=gold; ctx.lineWidth=3;
     ctx.beginPath(); ctx.moveTo(170,1280); ctx.lineTo(400,1280); ctx.moveTo(680,1280); ctx.lineTo(910,1280); ctx.stroke();
     ctx.fillStyle=gold; ctx.beginPath(); ctx.moveTo(540,1262); ctx.lineTo(558,1280); ctx.lineTo(540,1298); ctx.lineTo(522,1280); ctx.closePath(); ctx.fill();
-    roundedRect(ctx,370,1300,340,62,10,paper,gold,4);
+    const attendanceText='In Sha Allah zan Halarci';
     ctx.fillStyle=green; ctx.font='bold 34px Georgia,"Times New Roman",serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText('In Sha Allah zan Halarci',540,1331);
+    const attendanceWidth=ctx.measureText(attendanceText).width+40;
+    roundedRect(ctx,(W-attendanceWidth)/2,1300,attendanceWidth,62,10,paper,gold,4);
+    ctx.fillText(attendanceText,540,1331);
     roundedRect(ctx,88,1380,904,112,56,green,gold,7);
     const eventText="National Nisfus-Sha'aban 1448/2027";
     const eventSize=fitText(ctx,eventText,840,53,34,'Arial,Helvetica,sans-serif','bold');
